@@ -22,9 +22,9 @@ Requer Node.js 22.18 ou mais recente.
 | `npm test` | testes das validações |
 | `npm run build` | verificação de tipos e build de produção |
 
-## Deploy na Vercel
+## Deploy no Netlify
 
-Importe o repositório e cadastre as quatro variáveis de `.env.example` antes do primeiro deploy.
+Importe o repositório e cadastre as quatro variáveis de `.env.example` antes do primeiro deploy. O `netlify.toml` já define o build e as rotas.
 
 ## Limitação
 
