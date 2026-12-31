@@ -4,7 +4,9 @@ Cadastro, listagem, busca, edição e exclusão de colaboradores, com formulári
 
 O projeto nasceu de um desafio técnico de frontend e foi ampliado para o portfólio.
 
-## Como rodar
+**Demonstração:** https://teamflow-cadastro.netlify.app (o acesso já vem preenchido, é só clicar em **Entrar**).
+
+
 
 Requer Node.js 22.18 ou mais recente.
 
