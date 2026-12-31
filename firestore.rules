@@ -1,7 +1,7 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Demonstração sem login: qualquer visitante pode ler, cadastrar, editar e excluir.
+    // Só usuários autenticados. A conta de demonstração é pública, então trate os dados como fictícios.
     function validEmployee(data) {
       return data.keys().hasOnly(['name', 'email', 'active', 'department', 'createdAt'])
         && data.keys().hasAll(['name', 'email', 'active', 'department', 'createdAt'])
@@ -16,10 +16,12 @@ service cloud.firestore {
     }
 
     match /employees/{id} {
-      allow read, delete: if true;
-      allow create: if validEmployee(request.resource.data)
+      allow read, delete: if request.auth != null;
+      allow create: if request.auth != null
+        && validEmployee(request.resource.data)
         && request.resource.data.createdAt == request.time;
-      allow update: if validEmployee(request.resource.data)
+      allow update: if request.auth != null
+        && validEmployee(request.resource.data)
         && request.resource.data.createdAt == resource.data.createdAt;
     }
   }

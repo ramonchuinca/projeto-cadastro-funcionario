@@ -1,7 +1,8 @@
 import ChevronRightIcon from '@mui/icons-material/ChevronRight'
 import PersonIcon from '@mui/icons-material/Person'
-import { Avatar, Box, ButtonBase, Typography } from '@mui/material'
+import { Avatar, Box, Button, ButtonBase, Typography } from '@mui/material'
 import { Link, Outlet } from 'react-router-dom'
+import { logout } from './firebase'
 
 export function Layout() {
   return (
@@ -24,6 +25,7 @@ export function Layout() {
       <Box sx={{ flexGrow: 1, minWidth: 0 }}>
         <Box component="header" sx={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center', px: { xs: 2, md: 5 }, py: 1.5 }}>
           <Box component="img" src="/logo.svg" alt="TeamFlow" sx={{ height: 30, mr: 'auto', display: { md: 'none' } }} />
+          <Button color="inherit" onClick={logout} sx={{ mr: 1.5 }}>Sair</Button>
           <Avatar alt="Usuário" />
         </Box>
         <Box component="main" sx={{ px: { xs: 2, md: 5.25 }, py: 3 }}>

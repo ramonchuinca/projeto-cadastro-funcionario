@@ -11,8 +11,9 @@ Requer Node.js 22.18 ou mais recente.
 1. `npm install`
 2. No [console do Firebase](https://console.firebase.google.com), crie um projeto, adicione um app Web e crie o banco Firestore.
 3. Na aba **Regras** do Firestore, cole o conteúdo de `firestore.rules` e publique.
-4. Copie `.env.example` para `.env.local` e preencha com a configuração do app Web.
-5. `npm run dev` e abra o endereço mostrado no terminal.
+4. Em **Authentication → Método de login**, ative **E-mail/senha** e crie, na aba **Usuários**, a conta `demo@teamflow.com` com a senha `teamflow123`.
+5. Copie `.env.example` para `.env.local` e preencha com a configuração do app Web.
+6. `npm run dev` e abra o endereço mostrado no terminal.
 
 ## Comandos
 
@@ -26,6 +27,9 @@ Requer Node.js 22.18 ou mais recente.
 
 Importe o repositório e cadastre as quatro variáveis de `.env.example` antes do primeiro deploy. O `netlify.toml` já define o build e as rotas.
 
-## Limitação
+## Acesso de demonstração
 
-Não há autenticação: qualquer pessoa com o link pode ver, cadastrar, editar e excluir colaboradores. Use apenas dados fictícios.
+- E-mail: `demo@teamflow.com`
+- Senha: `teamflow123`
+
+A conta é pública: quem acessar o projeto pode ver, cadastrar, editar e excluir colaboradores. Use apenas dados fictícios.
