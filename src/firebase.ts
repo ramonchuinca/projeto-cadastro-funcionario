@@ -1,5 +1,5 @@
 import { initializeApp } from 'firebase/app'
-import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut, type User } from 'firebase/auth'
+import { createUserWithEmailAndPassword, getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut, updateProfile, type User } from 'firebase/auth'
 import {
   collection, deleteDoc, doc, getDoc, getFirestore, onSnapshot, orderBy, query, serverTimestamp, setDoc, updateDoc,
 } from 'firebase/firestore'
@@ -27,6 +27,23 @@ export async function login(email: string, password: string) {
   await signInWithEmailAndPassword(auth, email, password)
 }
 
+export function currentUserName() {
+  return auth?.currentUser?.displayName || auth?.currentUser?.email || ''
+}
+
+export async function register(name: string, email: string, password: string) {
+  if (!auth) throw new Error(notConfigured)
+  const { user } = await createUserWithEmailAndPassword(auth, email, password)
+  await updateProfile(user, { displayName: name })
+}
+
+// Cada conta tem a própria lista; as regras do Firestore garantem o isolamento.
+function employeesRef() {
+  const uid = auth?.currentUser?.uid
+  if (!db || !uid) throw new Error(notConfigured || 'Sessão encerrada.')
+  return collection(db, 'users', uid, 'employees')
+}
+
 export async function logout() {
   if (auth) await signOut(auth)
 }
@@ -38,7 +55,7 @@ export type EmployeeRow = Employee & { id: string }
 export function watchEmployees(onData: (rows: EmployeeRow[]) => void, onError: () => void) {
   if (!db) return () => {}
   return onSnapshot(
-    query(collection(db, 'employees'), orderBy('createdAt')),
+    query(employeesRef(), orderBy('createdAt')),
     { includeMetadataChanges: true },
     (snapshot) => {
       // Cache vazio não significa lista vazia: espera a resposta do servidor.
@@ -55,8 +72,7 @@ function withTimeout(write: Promise<void>) {
 }
 
 function employeeDoc(id: string) {
-  if (!db) throw new Error(notConfigured)
-  return doc(db, 'employees', id)
+  return doc(employeesRef(), id)
 }
 
 export async function getEmployee(id: string) {

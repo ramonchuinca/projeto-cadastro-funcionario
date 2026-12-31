@@ -1,28 +1,42 @@
-import { Alert, Box, Button, Paper, Stack, TextField, Typography } from '@mui/material'
+import { Alert, Box, Button, Divider, Paper, Stack, TextField, Typography } from '@mui/material'
 import { useState, type FormEvent } from 'react'
-import { login, notConfigured } from '../firebase'
+import { login, notConfigured, register } from '../firebase'
 
-// Conta pública de demonstração: fica visível de propósito para quem visita o portfólio.
+// Conta pública de demonstração, para quem visita o portfólio.
 const demo = { email: 'demo@teamflow.com', password: 'teamflow123' }
 
+const errors: Record<string, string> = {
+  'auth/invalid-credential': 'E-mail ou senha incorretos.',
+  'auth/invalid-email': 'E-mail inválido.',
+  'auth/email-already-in-use': 'Já existe uma conta com esse e-mail.',
+  'auth/weak-password': 'A senha precisa ter pelo menos 6 caracteres.',
+  'auth/too-many-requests': 'Muitas tentativas. Aguarde um pouco e tente de novo.',
+}
+
 export function Login() {
-  const [email, setEmail] = useState(demo.email)
-  const [password, setPassword] = useState(demo.password)
+  const [signingUp, setSigningUp] = useState(false)
+  const [name, setName] = useState('')
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
   const [error, setError] = useState(notConfigured)
   const [loading, setLoading] = useState(false)
 
-  async function onSubmit(event: FormEvent) {
-    event.preventDefault()
-    if (!email.trim() || !password) return setError('Informe o e-mail e a senha.')
+  async function run(action: () => Promise<void>) {
     setError('')
     setLoading(true)
     try {
-      await login(email.trim(), password)
+      await action()
     } catch (e) {
       console.error(e)
-      setError('Não foi possível entrar. Confira o e-mail e a senha.')
+      setError(errors[(e as { code?: string }).code ?? ''] ?? 'Não foi possível concluir. Tente novamente.')
       setLoading(false)
     }
+  }
+
+  function onSubmit(event: FormEvent) {
+    event.preventDefault()
+    if (!email.trim() || !password || (signingUp && !name.trim())) return setError('Preencha todos os campos.')
+    run(() => (signingUp ? register(name.trim(), email.trim(), password) : login(email.trim(), password)))
   }
 
   return (
@@ -30,12 +44,26 @@ export function Login() {
       <Paper variant="outlined" sx={{ width: '100%', maxWidth: 400, p: 4, borderRadius: 2 }}>
         <Stack component="form" noValidate onSubmit={onSubmit} spacing={2.5}>
           <Box component="img" src="/logo.svg" alt="TeamFlow" sx={{ height: 36, alignSelf: 'center' }} />
-          <Typography component="h1" sx={{ fontSize: 22, fontWeight: 700, textAlign: 'center' }}>Entrar</Typography>
-          <Alert severity="info">Acesso de demonstração já preenchido. É só clicar em Entrar.</Alert>
+          <Typography component="h1" sx={{ fontSize: 22, fontWeight: 700, textAlign: 'center' }}>
+            {signingUp ? 'Criar conta' : 'Entrar'}
+          </Typography>
+          {signingUp && (
+            <>
+              <Alert severity="info">Projeto de demonstração: não use uma senha que você usa em outros lugares.</Alert>
+              <TextField label="Nome" autoComplete="name" required value={name} onChange={(e) => setName(e.target.value)} />
+            </>
+          )}
           <TextField label="E-mail" type="email" autoComplete="username" required value={email} onChange={(e) => setEmail(e.target.value)} />
-          <TextField label="Senha" type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} />
+          <TextField label="Senha" type="password" autoComplete={signingUp ? 'new-password' : 'current-password'} required value={password} onChange={(e) => setPassword(e.target.value)} />
           {error && <Alert severity="error">{error}</Alert>}
-          <Button type="submit" variant="contained" loading={loading}>Entrar</Button>
+          <Button type="submit" variant="contained" loading={loading}>{signingUp ? 'Criar conta' : 'Entrar'}</Button>
+          <Button color="inherit" disabled={loading} onClick={() => { setSigningUp(!signingUp); setError(notConfigured) }}>
+            {signingUp ? 'Já tenho conta' : 'Criar uma conta'}
+          </Button>
+          <Divider>ou</Divider>
+          <Button variant="outlined" disabled={loading} onClick={() => run(() => login(demo.email, demo.password))}>
+            Entrar como demonstração
+          </Button>
         </Stack>
       </Paper>
     </Box>

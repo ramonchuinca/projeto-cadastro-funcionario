@@ -1,7 +1,7 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Só usuários autenticados. A conta de demonstração é pública, então trate os dados como fictícios.
+    // Cada conta só acessa os próprios colaboradores. A conta de demonstração é pública: use dados fictícios.
     function validEmployee(data) {
       return data.keys().hasOnly(['name', 'email', 'active', 'department', 'createdAt'])
         && data.keys().hasAll(['name', 'email', 'active', 'department', 'createdAt'])
@@ -15,12 +15,12 @@ service cloud.firestore {
         && data.department in ['Design', 'TI', 'Marketing', 'Produto'];
     }
 
-    match /employees/{id} {
-      allow read, delete: if request.auth != null;
-      allow create: if request.auth != null
+    match /users/{userId}/employees/{id} {
+      allow read, delete: if request.auth != null && request.auth.uid == userId;
+      allow create: if request.auth != null && request.auth.uid == userId
         && validEmployee(request.resource.data)
         && request.resource.data.createdAt == request.time;
-      allow update: if request.auth != null
+      allow update: if request.auth != null && request.auth.uid == userId
         && validEmployee(request.resource.data)
         && request.resource.data.createdAt == resource.data.createdAt;
     }
