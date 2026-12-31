@@ -1,0 +1,26 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Demonstração sem login: qualquer visitante pode ler, cadastrar, editar e excluir.
+    function validEmployee(data) {
+      return data.keys().hasOnly(['name', 'email', 'active', 'department', 'createdAt'])
+        && data.keys().hasAll(['name', 'email', 'active', 'department', 'createdAt'])
+        && data.name is string
+        && data.name.size() > 0
+        && data.name.size() <= 100
+        && data.email is string
+        && data.email.size() <= 200
+        && data.email.matches('.+@.+[.].+')
+        && data.active is bool
+        && data.department in ['Design', 'TI', 'Marketing', 'Produto'];
+    }
+
+    match /employees/{id} {
+      allow read, delete: if true;
+      allow create: if validEmployee(request.resource.data)
+        && request.resource.data.createdAt == request.time;
+      allow update: if validEmployee(request.resource.data)
+        && request.resource.data.createdAt == resource.data.createdAt;
+    }
+  }
+}
