@@ -1,5 +1,5 @@
 import { initializeApp } from 'firebase/app'
-import { createUserWithEmailAndPassword, getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut, updateProfile, type User } from 'firebase/auth'
+import { createUserWithEmailAndPassword, getAuth, onAuthStateChanged, sendPasswordResetEmail, signInWithEmailAndPassword, signOut, updateProfile, type User } from 'firebase/auth'
 import {
   collection, deleteDoc, doc, getDoc, getFirestore, onSnapshot, orderBy, query, serverTimestamp, setDoc, updateDoc,
 } from 'firebase/firestore'
@@ -42,6 +42,12 @@ function employeesRef() {
   const uid = auth?.currentUser?.uid
   if (!db || !uid) throw new Error(notConfigured || 'Sessão encerrada.')
   return collection(db, 'users', uid, 'employees')
+}
+
+export async function resetPassword(email: string) {
+  if (!auth) throw new Error(notConfigured)
+  auth.languageCode = 'pt-BR'
+  await sendPasswordResetEmail(auth, email)
 }
 
 export async function logout() {

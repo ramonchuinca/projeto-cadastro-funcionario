@@ -1,6 +1,6 @@
 import { Alert, Box, Button, Divider, Paper, Stack, TextField, Typography } from '@mui/material'
 import { useState, type FormEvent } from 'react'
-import { login, notConfigured, register } from '../firebase'
+import { login, notConfigured, register, resetPassword } from '../firebase'
 
 // Conta pública de demonstração, para quem visita o portfólio.
 const demo = { email: 'demo@teamflow.com', password: 'teamflow123' }
@@ -21,8 +21,11 @@ export function Login() {
   const [error, setError] = useState(notConfigured)
   const [loading, setLoading] = useState(false)
 
+  const [notice, setNotice] = useState('')
+
   async function run(action: () => Promise<void>) {
     setError('')
+    setNotice('')
     setLoading(true)
     try {
       await action()
@@ -31,6 +34,20 @@ export function Login() {
       setError(errors[(e as { code?: string }).code ?? ''] ?? 'Não foi possível concluir. Tente novamente.')
       setLoading(false)
     }
+  }
+
+  function onForgotPassword() {
+    const address = email.trim()
+    setNotice('')
+    if (!address) return setError('Digite seu e-mail para recuperar a senha.')
+    // A conta demo é compartilhada: a senha dela não pode ser trocada por aqui.
+    if (address.toLowerCase() === demo.email) return setError('A conta de demonstração não permite trocar a senha.')
+    run(async () => {
+      await resetPassword(address)
+      // Mensagem neutra: não revela se o e-mail tem conta.
+      setNotice('Se existir uma conta com esse e-mail, você receberá um link para criar uma nova senha. Confira também o spam.')
+      setLoading(false)
+    })
   }
 
   function onSubmit(event: FormEvent) {
@@ -55,9 +72,15 @@ export function Login() {
           )}
           <TextField label="E-mail" type="email" autoComplete="username" required value={email} onChange={(e) => setEmail(e.target.value)} />
           <TextField label="Senha" type="password" autoComplete={signingUp ? 'new-password' : 'current-password'} required value={password} onChange={(e) => setPassword(e.target.value)} />
+          {!signingUp && (
+            <Button size="small" color="inherit" disabled={loading} onClick={onForgotPassword} sx={{ alignSelf: 'flex-end', minHeight: 0 }}>
+              Esqueci minha senha
+            </Button>
+          )}
           {error && <Alert severity="error">{error}</Alert>}
+          {notice && <Alert severity="success">{notice}</Alert>}
           <Button type="submit" variant="contained" loading={loading}>{signingUp ? 'Criar conta' : 'Entrar'}</Button>
-          <Button color="inherit" disabled={loading} onClick={() => { setSigningUp(!signingUp); setError(notConfigured) }}>
+          <Button color="inherit" disabled={loading} onClick={() => { setSigningUp(!signingUp); setError(notConfigured); setNotice('') }}>
             {signingUp ? 'Já tenho conta' : 'Criar uma conta'}
           </Button>
           <Divider>ou</Divider>
